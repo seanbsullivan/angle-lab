@@ -7,7 +7,7 @@
 .surface{position:relative}.surface [hidden],.zoom[hidden]{display:none}.zoom{display:flex;gap:3px;align-items:center}.zoom button{border:1px solid #d6e0ee;background:#f3f7fc;color:#213a58;border-radius:7px;font:750 12px system-ui;min-height:31px;min-width:34px}.zoom button:disabled{opacity:.45;cursor:default}.zoom button:hover:not(:disabled){background:#dceaff}#zoomDefault{min-width:52px}.offscreen{pointer-events:none;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#193357;color:white;padding:3px 8px;border-radius:7px;font-weight:750;font-size:11px}.stagebar:has(.zoom:not([hidden])) .live{display:none}
 </style>
 <main class="wrap">
-<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">∠</span> ANGLE LAB</div><div class="badge">HOCKEY / PROTOTYPE 07</div></header>
+<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">∠</span> ANGLE LAB</div><div class="badge">HOCKEY / PROTOTYPE 08</div></header>
 <div class="intro"><div><div class="eyebrow">READ THE ANGLE</div><h1 id="headline">What can they see?</h1><p>Move the puck or the goalie. Watch the open net change.</p></div><div class="styles" role="group" aria-label="Choose a view"><button data-view="ice" aria-pressed="true">On the ice</button><button data-view="overhead" aria-pressed="false">Overhead</button></div></div>
 <section class="layout" aria-labelledby="headline">
 <div class="stage"><div class="stagebar"><b id="modeLabel">On the ice</b><span class="live"><i class="dot"></i> Live preview</span><div class="zoom" id="zoomControls" role="group" aria-label="Overhead zoom" hidden><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomDefault" aria-label="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div><div class="surface"><svg id="scene" viewBox="0 0 800 505" role="img" aria-label="View from the puck with shooting lanes and open goal"></svg><span id="offscreen" class="offscreen" hidden></span></div>
@@ -26,9 +26,38 @@ const $=(x)=>document.querySelector(x), all=(x)=>[...document.querySelectorAll(x
 let sx=0,sz=12.5,gx=0,gz=2.6,mode='ice';
 const s={label:'On the ice',sky:'#1a335e',ice:'#d6e9f7',horiz:'#8cacc8',open:'#5bebc3',shade:'#15323d',cone:'#39aee1',post:'#e63847',body:'#16294d',pad:'#f3fbff',edge:'#7bb6d2',tip:'Try this: leave the puck in the low slot, then switch between Deep and Challenge. Watch the goalie grow as she comes toward you.'};
 // Coordinates are model feet: x across the ice, y up, z out from the goal line.
-// Goalie is a single silhouette at depth gz, facing up ice, for a consistent lesson.
+// Goalie is a single silhouette with a fixed stance that rotates to face the puck.
 const body=[[-.45,3.6],[-.43,4.15],[-.26,4.42],[.2,4.44],[.43,4.2],[.46,3.65],[.8,3.49],[1.06,3.31],[1.23,3.13],[1.41,3.13],[1.51,2.86],[1.43,2.48],[1.2,2.39],[.95,2.66],[.83,2.25],[1.03,1.27],[1.17,.23],[1.07,0],[.21,0],[.16,.2],[.03,1.33],[-.1,1.33],[-.22,.19],[-.3,0],[-1.11,0],[-1.2,.17],[-1.03,1.31],[-.82,2.27],[-.96,2.6],[-1.22,2.36],[-1.56,2.39],[-1.64,2.71],[-1.5,3.06],[-1.22,3.1],[-.97,3.35],[-.72,3.52]];
-function clip(points,axis,bound,sign){if(!points.length)return [];let A=points.at(-1),out=[];for(const B of points){const a=(A[axis]-bound)*sign>=0,b=(B[axis]-bound)*sign>=0;if(a!==b){let t=(bound-A[axis])/(B[axis]-A[axis]);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}if(b)out.push(B);A=B;}return out;}
+const camY=1.9;
+function facing(){
+ const dx=sx-gx,dz=sz-gz,d=Math.hypot(dx,dz);
+ return d>.0001?[dx/d,dz/d]:[0,1];
+}
+function clipBy(points,test){
+ if(!points.length)return [];
+ let a=points.at(-1), av=test(...a), out=[];
+ for(const b of points){
+   const bv=test(...b);
+   if((av>=0)!==(bv>=0)){
+     const r=av/(av-bv);
+     out.push([a[0]+r*(b[0]-a[0]),a[1]+r*(b[1]-a[1])]);
+   }
+   if(bv>=0)out.push(b);
+   a=b;av=bv;
+ }
+ return out;
+}
+function blockingPolygon([aimX,aimZ]){
+ if(sz<=.05)return [];
+ const z=u=>gz-u*aimX;
+ const w=u=>sz-z(u);
+ const x=u=>sz*(gx+u*aimZ)-sx*z(u);
+ const y=(u,v)=>sz*v-camY*z(u);
+ // First clip in the goalie's own plane. The goal-edge tests are linear
+ // before dividing by w, even when the goalie is almost beside the puck.
+ const visible=[z,u=>w(u)-.00001,u=>x(u)+3*w(u),u=>3*w(u)-x(u),y,(u,v)=>4*w(u)-y(u,v)].reduce(clipBy,body);
+ return visible.map(([u,v])=>[x(u)/w(u),y(u,v)/w(u)]);
+}
 const area=p=>Math.abs(p.reduce((a,[x,y],i)=>{const [u,v]=p[(i+1)%p.length];return a+x*v-u*y},0))/2;
 const n=x=>x.toFixed(1), pts=ps=>ps.map(p=>p.map(n).join(',')).join(' '), poly=(p,att)=>`<polygon points="${pts(p)}" ${att}/>`, line=(a,b,att)=>`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" ${att}/>`, path=(p,att)=>`<polyline points="${pts(p)}" ${att}/>`;
 const text=(xy,str,att)=>`<text x="${n(xy[0])}" y="${n(xy[1])}" ${att}>${str}</text>`;
@@ -52,7 +81,7 @@ function depthPreset(depth){
 const sw=(c,w,dash='')=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${dash}`;
 const O=(x,z)=>[400+x*7.5,120+z*7.5];
 const rinkOutline='M261.25 37.5 H538.75 A180 180 0 0 1 718.75 217.5 V600 H81.25 V217.5 A180 180 0 0 1 261.25 37.5Z';
-function overhead(block,front){
+function overhead(block,front,[aimX,aimZ]){
 // Enlarge the overhead goal drawing for readability, without changing the shot model.
 const mouth=x=>O(x*1.4,0);
 const puck=O(sx,sz), goalie=O(gx,gz), left=mouth(-3), right=mouth(3);
@@ -70,10 +99,13 @@ h+=poly([O(-4.22,0),...cs,O(4.22,0)],'fill="#e0edff" stroke="#8caee0" stroke-wid
 if(front){
  h+=poly([puck,left,right],'fill="#4aa1e2" fill-opacity=".26"');
  if(block.length){
-   const xs=block.map(p=>p[0]), a=Math.min(...xs), b=Math.max(...xs), t=gz/sz;
+   const xs=block.map(p=>p[0]), a=Math.min(...xs), b=Math.max(...xs);
    const ma=mouth(a), mb=mouth(b);
-   const atGoalie=p=>[p[0]+(puck[0]-p[0])*t,goalie[1]];
-   h+=poly([atGoalie(ma),ma,mb,atGoalie(mb)],'fill="#173e63" fill-opacity=".57"');
+   const atGoalie=(p,x)=>{
+     const t=cl(((gx-sx)*aimX+(gz-sz)*aimZ)/((x-sx)*aimX-sz*aimZ),0,1);
+     return [puck[0]+(p[0]-puck[0])*t,puck[1]+(p[1]-puck[1])*t];
+   };
+   h+=poly([atGoalie(ma,a),ma,mb,atGoalie(mb,b)],'fill="#173e63" fill-opacity=".57"');
  }
  h+=line(puck,left,sw('#2c7fbf',3))+line(puck,right,sw('#2c7fbf',3));
  h+=line(puck,O(0,0),sw('#487da2',1.5,'stroke-dasharray="5 6" opacity=".60"'));
@@ -84,7 +116,7 @@ h+=`<path d="M368.5 120L373.5 95Q400 81 426.5 95L431.5 120Z" fill="#f4fbff" stro
 h+=line(left,right,sw(front?'#2ec4a0':'#a0acbb',6));
 if(front && block.length){const xs=block.map(p=>p[0]);h+=line(mouth(Math.min(...xs)),mouth(Math.max(...xs)),sw('#173e63',6));}
 h+=dot(left,4,'fill="#c73749"')+dot(right,4,'fill="#c73749"');
-h+=ellipse(...goalie,14,9,'fill="#193357" stroke="white" stroke-width="2"')+dot(goalie,4,'fill="#bdeaff" pointer-events="none"');
+h+=`<g transform="rotate(${n(Math.atan2(-aimX,aimZ)*180/Math.PI)} ${n(goalie[0])} ${n(goalie[1])})">`+ellipse(...goalie,14,9,'fill="#193357" stroke="white" stroke-width="2"')+dot(goalie,4,'fill="#bdeaff" pointer-events="none"')+'</g>';
 h+=dot(puck,11,'fill="#0b1729" stroke="white" stroke-width="2.5"')+dot(puck,3,'fill="#8ccdf6" pointer-events="none"');
 const label='font-size="21" fill="#395571" font-weight="850" letter-spacing="1.5" text-anchor="middle"';
 h+=text([400,26],'END BOARDS',label);
@@ -94,21 +126,21 @@ function render(){
 const ice=mode==='ice', front=sz>.05;
 const scene=$('#scene'); scene.classList.toggle('overhead',!ice); paintViewport();
 scene.setAttribute('aria-label',ice?'View from the puck with open goal':'Overhead rink diagram. Drag the puck or goalie.');
-const camZ=Math.max(sz,2.4),d=Math.hypot(sx,camZ),dx=sx/d,dz=camZ/d, camY=1.9;
+const camZ=Math.max(sz,.05),d=Math.hypot(sx,camZ),dx=sx/d,dz=camZ/d;
+const aim=facing(),[aimX,aimZ]=aim;
 // Framing depends only on the puck. Dragging the goalie never moves the net.
 const ray=(x,y,z)=>{let w=Math.max(d-x*dx-z*dz,1.15);return [(x*dz-z*dx)/w,(y-camY)/w];};
 const f=d*(cl(49+(d-12.5)*.75,37,67)+10*(1-dz));
 const P=(x,y,z)=>{const [u,v]=ray(x,y,z);return [400+f*u,240-f*v]};
-const G=(x,y)=>P(x,y,0), A=(x,y)=>P(gx+x,y,gz);
+const G=(x,y)=>P(x,y,0), A=(x,y)=>P(gx+x*aimZ,y,gz-x*aimX);
 const net=[G(-3,0),G(-3,4),G(3,4),G(3,0)], nearGoal=(sx>=0?3:-3), backGoal=(x,y)=>P(x*.85,y*.83,-2.5);
-const shadow=front && sz>gz+.00001 ? body.map(([x,y])=>[sx+(gx+x-sx)*sz/(sz-gz),camY+(y-camY)*sz/(sz-gz)]) : [];
-let block=clip(clip(clip(clip(shadow,0,-3,1),0,3,-1),1,0,1),1,4,-1);
+const block=blockingPolygon(aim);
 const percent=cl(Math.round(100*(1-area(block)/24)),0,100);
 const score=$('#score'); score.textContent=front?percent+'%':'No shot'; $('#scoreLabel').textContent=front?'of net open':'behind the goal line'; $('#fill').style.width=(front?percent:0)+'%';
-$('#modeLabel').textContent=ice?s.label:'Overhead'; $('#tip').textContent=!front?'The puck is behind the goal line. Move it out front to see a direct shooting angle.':ice?(Math.abs(sx)>8?'Try Deep and Challenge from the wing. The goalie moves toward the puck along the shooting lane.':s.tip):'Pinch to zoom, or drag the ice to pan. Drag the puck or goalie to change the angle.';
+$('#modeLabel').textContent=ice?s.label:'Overhead'; $('#tip').textContent=!front?'The puck is behind the goal line. Move it out front to see a direct shooting angle.':ice?(Math.abs(sx)>8?'Try Deep and Challenge from the wing. The goalie faces the puck and moves along the shooting lane.':s.tip):'Pinch to zoom, or drag the ice to pan. Drag the puck or goalie to change the angle.';
 $('#explain').textContent=ice?"Simplified view from near the ice. The dark lane shows the goalie's width. The bright net shows actual gaps in this model, not scoring odds.":"The goal drawing is enlarged for clarity. The percentage measures the full net, including space above the pads.";
 $('#markerKey').hidden=ice;$('#openSw').style.background=ice?s.open:'#2ec4a0';$('#shadeSw').style.background=ice?s.shade:'#173e63';$('#coneSw').style.background=ice?s.cone:'#4aa1e2';
-if(!ice){scene.innerHTML=overhead(block,front);}else if(!front){scene.innerHTML='<rect width="800" height="505" fill="#192e52"/><path d="M0 290H800V505H0Z" fill="#dbe9f6"/><path d="M0 290H800" stroke="#dc5867" stroke-width="7"/><text x="400" y="212" text-anchor="middle" font-size="30" font-weight="800" fill="#e8f4ff">Behind the goal line</text><text x="400" y="251" text-anchor="middle" font-size="21" fill="#d0def5">Move the puck out front to see the opening.</text>'; }else{
+if(!ice){scene.innerHTML=overhead(block,front,aim);}else if(!front){scene.innerHTML='<rect width="800" height="505" fill="#192e52"/><path d="M0 290H800V505H0Z" fill="#dbe9f6"/><path d="M0 290H800" stroke="#dc5867" stroke-width="7"/><text x="400" y="212" text-anchor="middle" font-size="30" font-weight="800" fill="#e8f4ff">Behind the goal line</text><text x="400" y="251" text-anchor="middle" font-size="21" fill="#d0def5">Move the puck out front to see the opening.</text>'; }else{
 const L=(a,b,att)=>line(G(...a),G(...b),att), renderA=(a,att)=>poly(a.map(p=>A(...p)),att), arc=Array.from({length:41},(_,i)=>{let x=-4.22+i*8.44/40;return P(x,.018,maxDepth(x))});
 const crease=[P(-4.22,.018,0),...arc,P(4.22,.018,0)];
 const bottomL=net[0],bottomR=net[3],puck=[400,469];
@@ -128,7 +160,7 @@ for(let p of [side,roof])h+=poly(p,`fill="${nbg}" stroke="${s.post}" stroke-widt
 h+=poly(net,`fill="${s.open}" opacity=".83"`)+poly(net,'fill="url(#mesh)"');
 if(block.length)h+=poly(block.map(p=>G(...p)),`fill="${s.shade}" opacity=".80"`)+poly(block.map(p=>G(...p)),'fill="url(#hash)"');
 h+=path(net,sw(s.post,8,'data-posts'))+L([-3,.04],[3,.04],sw(s.post,3,'opacity=".72"'));
-if(sz>gz){
+if((sx-gx)*dx+(camZ-gz)*dz>.2){
 h+=renderA(body,`class="grab" data-goalie fill="${s.body}" stroke="${s.edge}" stroke-width="1.6" stroke-linejoin="round"`);
 const gear=(a,fill)=>renderA(a,`class="grab" data-goalie fill="${fill}" stroke="${s.body}" stroke-width="1.5" stroke-linejoin="round"`);
 h+=gear([[-1.12,.1],[-1,1.24],[-.78,1.77],[-.37,1.79],[-.22,1.3],[-.32,.11]],s.pad)+gear([[.29,.11],[.21,1.31],[.42,1.79],[.82,1.74],[1.08,.12]],s.pad);
