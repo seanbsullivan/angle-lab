@@ -1,0 +1,239 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Angle Lab | Hockey goalie prototype</title>
+<style>
+*{box-sizing:border-box} :root{font-family:system-ui,-apple-system,sans-serif;background:#eef2f8;color:#101c2e;--navy:#101c2e;--muted:#526077;--blue:#1749de}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible, input:focus-visible,svg[tabindex]:focus-visible{outline:3px solid #4d75f5;outline-offset:3px}.wrap{max-width:1120px;margin:auto;padding:22px 24px 24px}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #d5dfec}.brand{font-size:13px;font-weight:900;letter-spacing:.12em;display:flex;align-items:center;gap:9px}.mark{display:grid;place-items:center;width:30px;height:30px;color:white;background:var(--navy);border-radius:9px}.badge{font-size:10px;font-weight:800;letter-spacing:.12em;border:1px solid #c9d6e6;padding:6px 9px;border-radius:100px;color:#465571}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:22px 0 15px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.17em;color:var(--blue)}h1{font-size:clamp(27px,5vw,49px);letter-spacing:-.045em;line-height:1;margin:6px 0 7px}.intro p{margin:0;font-size:14px;color:var(--muted)}.styles{display:flex;gap:4px;border-radius:12px;padding:3px;background:#dce5f1;flex-shrink:0}.styles button{border:0;border-radius:9px;padding:8px 11px;font-size:12px;color:#364766;background:transparent;font-weight:750}.styles [aria-pressed=true]{color:#122341;background:white;box-shadow:0 1px 3px #10254426}.layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:14px;align-items:start}.stage,.controls{border:1px solid #d3dfed;border-radius:17px;background:white;overflow:hidden}.stage{box-shadow:0 10px 30px #283c6911}.stagebar,.legend{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.stagebar b{font-size:13px}.live{display:flex;align-items:center;gap:6px;color:#465571;font-size:11px;font-weight:750}.dot{width:7px;height:7px;background:#186a56;border-radius:50%}#scene{width:100%;display:block;touch-action:none;aspect-ratio:800/505}#scene .grab{cursor:grab}#scene:active .grab{cursor:grabbing}.legend{justify-content:flex-start;flex-wrap:wrap;min-height:43px;color:#43526a;font-size:11px;font-weight:700}.legend span{display:flex;align-items:center;gap:5px}.sw{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid #0d1f3020}.note{margin:11px 0 0;color:#526077;font-size:11px;line-height:1.4}.controls{padding:13px 14px}.stat{border-radius:12px;background:#edf2ff;padding:10px 12px}.statback{height:5px;margin:7px 0 2px;background:#cfdbf5;border-radius:9px;overflow:hidden}#fill{height:100%;background:#2347cd;border-radius:9px}.stat b{font-size:29px;line-height:1;letter-spacing:-.05em}.stat span{font-size:12px; font-weight:750;color:#354d78;margin-left:6px}.mini{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:13px 0 5px}.mini b{font-size:12px}.mini span{font-size:10px;color:#526077}.map,.crease{display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:10px;border:1px solid #d9e3ef;background:#f4f8ff}.presets{display:flex;gap:4px;margin-top:6px}.presets button,.reset{border:1px solid #d3dfed;background:#fff;color:#193357;border-radius:7px;font-size:11px;font-weight:750;min-height:34px;padding:4px 6px;flex:1}.presets button:hover,.reset:hover{background:#e9f0ff}.reset{width:100%;margin-top:9px}.mobile{display:none}.foot{display:flex;align-items:center;justify-content:space-between;gap:20px}.foot span{font-weight:750;color:#304760}
+@media(max-width:740px){.wrap{padding:12px 12px 20px}.bar{padding-bottom:10px}.intro{align-items:flex-start;flex-direction:column;gap:10px;margin:13px 0 10px}.intro h1{margin:4px 0;font-size:31px}.intro p{font-size:12px}.styles button{padding:7px 11px}.layout{grid-template-columns:1fr;gap:8px}.stage,.controls{border-radius:13px}.stagebar,.legend{padding:8px 10px}.legend{min-height:32px}.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:9px;padding:8px 10px}.stat{grid-column:1/-1;padding:7px 10px}.stat b{font-size:23px}.statback{margin:4px 0 0}.mini{margin:8px 0 4px}.mini span{font-size:9px}.reset{grid-column:1/-1;margin-top:6px}.presets button{font-size:10px}.map,.crease{height:78px}.foot{align-items:flex-start}.note{margin-top:8px}.mobile{display:inline}}
+@media(prefers-reduced-motion:no-preference){#fill{transition:width .09s linear}}
+#scene{user-select:none;-webkit-user-select:none}#scene.overhead{aspect-ratio:690/432;cursor:crosshair}.legend span[hidden]{display:none}.legend #markerKey i{display:inline-block;width:19px;height:9px;border-radius:6px;background:linear-gradient(90deg,#0b1729 46%,white 46% 55%,#93bfdc 55%);border:1px solid #16284455}.notice{font-size:13px}.stat .notice{margin-left:7px}
+.surface{position:relative}.surface [hidden],.zoom[hidden]{display:none}.zoom{display:flex;gap:3px;align-items:center}.zoom button{border:1px solid #d6e0ee;background:#f3f7fc;color:#213a58;border-radius:7px;font:750 12px system-ui;min-height:31px;min-width:34px}.zoom button:disabled{opacity:.45;cursor:default}.zoom button:hover:not(:disabled){background:#dceaff}#zoomDefault{min-width:52px}.offscreen{pointer-events:none;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#193357;color:white;padding:3px 8px;border-radius:7px;font-weight:750;font-size:11px}.stagebar:has(.zoom:not([hidden])) .live{display:none}
+</style>
+<main class="wrap">
+<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">∠</span> ANGLE LAB</div><div class="badge">HOCKEY / PROTOTYPE 06</div></header>
+<div class="intro"><div><div class="eyebrow">READ THE ANGLE</div><h1 id="headline">What can they see?</h1><p>Move the puck or the goalie. Watch the open net change.</p></div><div class="styles" role="group" aria-label="Choose a view"><button data-view="ice" aria-pressed="true">On the ice</button><button data-view="overhead" aria-pressed="false">Overhead</button></div></div>
+<section class="layout" aria-labelledby="headline">
+<div class="stage"><div class="stagebar"><b id="modeLabel">On the ice</b><span class="live"><i class="dot"></i> Live preview</span><div class="zoom" id="zoomControls" role="group" aria-label="Overhead zoom" hidden><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomDefault" aria-label="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div><div class="surface"><svg id="scene" viewBox="0 0 800 505" role="img" aria-label="View from the puck with shooting lanes and open goal"></svg><span id="offscreen" class="offscreen" hidden></span></div>
+<div class="legend"><span id="markerKey" hidden><i></i>Puck / Goalie</span><span><i class="sw" id="openSw"></i>Open net</span><span><i class="sw" id="shadeSw"></i>Goalie shadow</span><span><i class="sw" id="coneSw"></i>Shooting cone</span></div></div>
+<aside class="controls" aria-label="Move the puck and goalie">
+<div class="stat"><b id="score">0%</b><span id="scoreLabel">of net open</span><div class="statback"><div id="fill"></div></div></div>
+<div><div class="mini"><b>1. Move the puck</b><span>Tap or drag</span></div><svg id="rink" class="map" viewBox="0 0 230 107" tabindex="0" role="group" aria-label="Puck position. Use arrow keys to move the puck."></svg><div class="presets" aria-label="Puck presets"><button data-puck="left">Left wing</button><button data-puck="slot">Low slot</button><button data-puck="right">Right wing</button></div></div>
+<div><div class="mini"><b>2. Move the goalie</b><span>Tap or drag</span></div><svg id="crease" class="crease" viewBox="0 0 230 89" tabindex="0" role="group" aria-label="Goalie position. Use arrow keys to move the goalie."></svg><div class="presets" aria-label="Goalie depth presets"><button data-depth="deep">Deep</button><button data-depth="out">Challenge</button></div></div>
+<button type="button" class="reset">Reset positions</button>
+</aside></section>
+<div class="foot"><p class="note" id="tip"></p></div><p class="note"><span id="explain">Simplified view from near the ice. The dark lane shows the goalie's width. The bright net shows actual gaps in this model, not scoring odds.</span></p>
+</main>
+<script>
+(()=>{
+const $=(x)=>document.querySelector(x), all=(x)=>[...document.querySelectorAll(x)], cl=(x,l,h)=>Math.max(l,Math.min(h,x));
+let sx=0,sz=12.5,gx=0,gz=2.6,mode='ice';
+const s={label:'On the ice',sky:'#1a335e',ice:'#d6e9f7',horiz:'#8cacc8',open:'#5bebc3',shade:'#15323d',cone:'#39aee1',post:'#e63847',body:'#16294d',pad:'#f3fbff',edge:'#7bb6d2',tip:'Try this: leave the puck in the low slot, then switch between Deep and Challenge. Watch the goalie grow as she comes toward you.'};
+// Coordinates are model feet: x across the ice, y up, z out from the goal line.
+// Goalie is a single silhouette at depth gz, facing up ice, for a consistent lesson.
+const body=[[-.45,3.6],[-.43,4.15],[-.26,4.42],[.2,4.44],[.43,4.2],[.46,3.65],[.8,3.49],[1.06,3.31],[1.23,3.13],[1.41,3.13],[1.51,2.86],[1.43,2.48],[1.2,2.39],[.95,2.66],[.83,2.25],[1.03,1.27],[1.17,.23],[1.07,0],[.21,0],[.16,.2],[.03,1.33],[-.1,1.33],[-.22,.19],[-.3,0],[-1.11,0],[-1.2,.17],[-1.03,1.31],[-.82,2.27],[-.96,2.6],[-1.22,2.36],[-1.56,2.39],[-1.64,2.71],[-1.5,3.06],[-1.22,3.1],[-.97,3.35],[-.72,3.52]];
+function clip(points,axis,bound,sign){if(!points.length)return [];let A=points.at(-1),out=[];for(const B of points){const a=(A[axis]-bound)*sign>=0,b=(B[axis]-bound)*sign>=0;if(a!==b){let t=(bound-A[axis])/(B[axis]-A[axis]);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}if(b)out.push(B);A=B;}return out;}
+const area=p=>Math.abs(p.reduce((a,[x,y],i)=>{const [u,v]=p[(i+1)%p.length];return a+x*v-u*y},0))/2;
+const n=x=>x.toFixed(1), pts=ps=>ps.map(p=>p.map(n).join(',')).join(' '), poly=(p,att)=>`<polygon points="${pts(p)}" ${att}/>`, line=(a,b,att)=>`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" ${att}/>`, path=(p,att)=>`<polyline points="${pts(p)}" ${att}/>`;
+const text=(xy,str,att)=>`<text x="${n(xy[0])}" y="${n(xy[1])}" ${att}>${str}</text>`;
+const ellipse=(x,y,rx,ry,att)=>`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" ${att}/>`;
+const dot=(p,r,att)=>`<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${r}" ${att}/>`;
+function maxDepth(x){return 1.2+4.25*Math.sqrt(Math.max(0,1-(x/4.22)**2));}
+function setGoalie(x,z){gx=cl(x,-4.05,4.05);gz=cl(z,.5,maxDepth(gx));}
+const sw=(c,w,dash='')=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${dash}`;
+const O=(x,z)=>[400+x*7.5,120+z*7.5];
+const rinkOutline='M261.25 37.5 H538.75 A180 180 0 0 1 718.75 217.5 V600 H81.25 V217.5 A180 180 0 0 1 261.25 37.5Z';
+function overhead(block,front){
+// Enlarge the overhead goal drawing for readability, without changing the shot model.
+const mouth=x=>O(x*1.4,0);
+const puck=O(sx,sz), goalie=O(gx,gz), left=mouth(-3), right=mouth(3);
+const cs=Array.from({length:35},(_,i)=>{const x=-4.22+i*8.44/34;return O(x,maxDepth(x));});
+let h=`<defs><pattern id="boardmesh" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0L7 7M7 0L0 7" stroke="#8ba5bd" stroke-width=".5" fill="none"/></pattern><clipPath id="rink-area"><path d="${rinkOutline}"/></clipPath></defs>
+<rect width="800" height="650" fill="#dce8f2"/><path d="${rinkOutline}" fill="#f8fbff"/><g clip-path="url(#rink-area)">`;
+h+=line(O(-43,0),O(43,0),sw('#c35465',3,'opacity=".65"'));
+h+=line(O(-43,63),O(43,63),sw('#4077cb',9));
+for(const x of [-22,22]){
+ const p=O(x,20); h+=dot(p,112.5,sw('#d48a97',2.5,'opacity=".65"'))+dot(p,6,'fill="#cf7181"');
+ for(const j of [-1,1])h+=line(O(x+j*15,20),O(x+j*15,24),sw('#d48a97',2.5,'opacity=".69"'));
+}
+h+=dot(O(-22,60),5,'fill="#bd576c" opacity=".45"')+dot(O(22,60),5,'fill="#bd576c" opacity=".45"');
+h+=poly([O(-4.22,0),...cs,O(4.22,0)],'fill="#e0edff" stroke="#8caee0" stroke-width="2.5"');
+if(front){
+ h+=poly([puck,left,right],'fill="#4aa1e2" fill-opacity=".26"');
+ if(block.length){
+   const xs=block.map(p=>p[0]), a=Math.min(...xs), b=Math.max(...xs), t=gz/sz;
+   const ma=mouth(a), mb=mouth(b);
+   const atGoalie=p=>[p[0]+(puck[0]-p[0])*t,goalie[1]];
+   h+=poly([atGoalie(ma),ma,mb,atGoalie(mb)],'fill="#173e63" fill-opacity=".57"');
+ }
+ h+=line(puck,left,sw('#2c7fbf',3))+line(puck,right,sw('#2c7fbf',3));
+ h+=line(puck,O(0,0),sw('#487da2',1.5,'stroke-dasharray="5 6" opacity=".60"'));
+}
+h+='</g>';
+h+=`<path d="${rinkOutline}" ${sw('#fafcff',13)} /><path d="${rinkOutline}" ${sw('#7890ae',3.5)} />`;
+h+=`<path d="M368.5 120L373.5 95Q400 81 426.5 95L431.5 120Z" fill="#f4fbff" stroke="#c73749" stroke-width="3.5"/><path d="M368.5 120L373.5 95Q400 81 426.5 95L431.5 120Z" fill="url(#boardmesh)"/>`;
+h+=line(left,right,sw(front?'#2ec4a0':'#a0acbb',6));
+if(front && block.length){const xs=block.map(p=>p[0]);h+=line(mouth(Math.min(...xs)),mouth(Math.max(...xs)),sw('#173e63',6));}
+h+=dot(left,4,'fill="#c73749"')+dot(right,4,'fill="#c73749"');
+h+=ellipse(...goalie,14,9,'fill="#193357" stroke="white" stroke-width="2"')+dot(goalie,4,'fill="#bdeaff" pointer-events="none"');
+h+=dot(puck,11,'fill="#0b1729" stroke="white" stroke-width="2.5"')+dot(puck,3,'fill="#8ccdf6" pointer-events="none"');
+const label='font-size="21" fill="#395571" font-weight="850" letter-spacing="1.5" text-anchor="middle"';
+h+=text([400,26],'END BOARDS',label);
+return h;
+}
+function render(){
+const ice=mode==='ice', front=sz>.05;
+const scene=$('#scene'); scene.classList.toggle('overhead',!ice); paintViewport();
+scene.setAttribute('aria-label',ice?'View from the puck with open goal':'Overhead rink diagram. Drag the puck or goalie.');
+const camZ=Math.max(sz,2.4),d=Math.hypot(sx,camZ),dx=sx/d,dz=camZ/d, camY=1.9;
+// Framing depends only on the puck. Dragging the goalie never moves the net.
+const ray=(x,y,z)=>{let w=Math.max(d-x*dx-z*dz,1.15);return [(x*dz-z*dx)/w,(y-camY)/w];};
+const f=d*(cl(49+(d-12.5)*.75,37,67)+10*(1-dz));
+const P=(x,y,z)=>{const [u,v]=ray(x,y,z);return [400+f*u,240-f*v]};
+const G=(x,y)=>P(x,y,0), A=(x,y)=>P(gx+x,y,gz);
+const net=[G(-3,0),G(-3,4),G(3,4),G(3,0)], nearGoal=(sx>=0?3:-3), backGoal=(x,y)=>P(x*.85,y*.83,-2.5);
+const shadow=front && sz>gz+.00001 ? body.map(([x,y])=>[sx+(gx+x-sx)*sz/(sz-gz),camY+(y-camY)*sz/(sz-gz)]) : [];
+let block=clip(clip(clip(clip(shadow,0,-3,1),0,3,-1),1,0,1),1,4,-1);
+const percent=cl(Math.round(100*(1-area(block)/24)),0,100);
+const score=$('#score'); score.textContent=front?percent+'%':'No shot'; $('#scoreLabel').textContent=front?'of net open':'behind the goal line'; $('#fill').style.width=(front?percent:0)+'%';
+$('#modeLabel').textContent=ice?s.label:'Overhead'; $('#tip').textContent=!front?'The puck is behind the goal line. Move it out front to see a direct shooting angle.':ice?s.tip:'Pinch to zoom, or drag the ice to pan. Drag the puck or goalie to change the angle.';
+$('#explain').textContent=ice?"Simplified view from near the ice. The dark lane shows the goalie's width. The bright net shows actual gaps in this model, not scoring odds.":"The goal drawing is enlarged for clarity. The percentage measures the full net, including space above the pads.";
+$('#markerKey').hidden=ice;$('#openSw').style.background=ice?s.open:'#2ec4a0';$('#shadeSw').style.background=ice?s.shade:'#173e63';$('#coneSw').style.background=ice?s.cone:'#4aa1e2';
+if(!ice){scene.innerHTML=overhead(block,front);}else if(!front){scene.innerHTML='<rect width="800" height="505" fill="#192e52"/><path d="M0 290H800V505H0Z" fill="#dbe9f6"/><path d="M0 290H800" stroke="#dc5867" stroke-width="7"/><text x="400" y="212" text-anchor="middle" font-size="30" font-weight="800" fill="#e8f4ff">Behind the goal line</text><text x="400" y="251" text-anchor="middle" font-size="21" fill="#d0def5">Move the puck out front to see the opening.</text>'; }else{
+const L=(a,b,att)=>line(G(...a),G(...b),att), renderA=(a,att)=>poly(a.map(p=>A(...p)),att), arc=Array.from({length:41},(_,i)=>{let x=-4.22+i*8.44/40;return P(x,.018,maxDepth(x))});
+const crease=[P(-4.22,.018,0),...arc,P(4.22,.018,0)];
+const bottomL=net[0],bottomR=net[3],puck=[400,469];
+const nbg='#8faec2';
+let h=`<defs><linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${s.sky}"/><stop offset="1" stop-color="${s.horiz}"/></linearGradient><linearGradient id="ice" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b8d2e2"/><stop offset="1" stop-color="${s.ice}"/></linearGradient><pattern id="mesh" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0 L14 14 M14 0 L0 14" stroke="#e7fffb" opacity=".33" stroke-width="1"/></pattern><pattern id="hash" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V9" stroke="${s.edge}" opacity=".36" stroke-width="2"/></pattern><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="#aecffd" opacity=".1"/></pattern><clipPath id="netclip">${poly(net,'')}</clipPath></defs><path d="M0 0H800V505H0Z" fill="url(#sky)"/><path d="M0 228H800V505H0Z" fill="url(#ice)"/>`;
+h+=`<path d="M0 0H800V22H0Z M0 51H800V58H0Z" fill="#cde4ff" opacity=".2"/><path d="M0 74H800V115H0Z" fill="#091b35" opacity=".42"/><path d="M0 119H800V125H0Z" fill="#d5ebff" opacity=".4"/><path d="M0 139H800V222H0Z" fill="#edf4fb"/><path d="M0 136H800V143H0Z" fill="#da3d52"/><path d="M0 216H800V228H0Z" fill="#f6ca68"/>`;for(let x=9;x<800;x+=91)h+=`<path d="M${x} 58V136 M${x+22} 144V216" stroke="#617f9e" opacity=".4" stroke-width="2"/>`;for(let x=43;x<800;x+=148)h+=`<rect x="${x}" y="33" width="66" height="7" rx="3" fill="#e8fbff" opacity=".65"/>`;
+const labelAtt=`fill="#f0f8ff" font-size="17" font-weight="850" letter-spacing="3"`;
+h+=text([24,101],'PUCK CAM',labelAtt);
+h+=line(P(-45,0,0),P(45,0,0),sw('#df6673',3,'opacity=".57"'));
+h+=poly(crease,`fill="#88bbeb" fill-opacity=".37" stroke="#5d8cc9" stroke-width="2"`);
+h+=poly([puck,bottomL,bottomR],`fill="${s.cone}" fill-opacity=".29"`);
+if(block.length){const xs=block.map(p=>p[0]);h+=poly([puck,G(Math.min(...xs),0),G(Math.max(...xs),0)],`fill="${s.shade}" fill-opacity=".32"`);}
+h+=line(puck,bottomL,sw(s.cone,3))+line(puck,bottomR,sw(s.cone,3));
+const side=[G(nearGoal,0),G(nearGoal,4),backGoal(nearGoal,4),backGoal(nearGoal,0)];
+const roof=[G(-3,4),G(3,4),backGoal(3,4),backGoal(-3,4)];
+for(let p of [side,roof])h+=poly(p,`fill="${nbg}" stroke="${s.post}" stroke-width="3" opacity=".75"`)+poly(p,'fill="url(#mesh)"');
+h+=poly(net,`fill="${s.open}" opacity=".83"`)+poly(net,'fill="url(#mesh)"');
+if(block.length)h+=poly(block.map(p=>G(...p)),`fill="${s.shade}" opacity=".80"`)+poly(block.map(p=>G(...p)),'fill="url(#hash)"');
+h+=path(net,sw(s.post,8,'data-posts'))+L([-3,.04],[3,.04],sw(s.post,3,'opacity=".72"'));
+if(sz>gz){
+h+=renderA(body,`class="grab" data-goalie fill="${s.body}" stroke="${s.edge}" stroke-width="1.6" stroke-linejoin="round"`);
+const gear=(a,fill)=>renderA(a,`class="grab" data-goalie fill="${fill}" stroke="${s.body}" stroke-width="1.5" stroke-linejoin="round"`);
+h+=gear([[-1.12,.1],[-1,1.24],[-.78,1.77],[-.37,1.79],[-.22,1.3],[-.32,.11]],s.pad)+gear([[.29,.11],[.21,1.31],[.42,1.79],[.82,1.74],[1.08,.12]],s.pad);
+for(const sign of [-1,1])for(const y of [.36,.57,.79])h+=line(A(sign*.4,y),A(sign*.89,y),sw(s.edge,2));
+h+=gear([[-.55,3.28],[-.39,2.06],[.39,2.06],[.55,3.28],[.26,3.45],[-.26,3.45]],'#213d73');
+h+=gear([[-.36,4.13],[-.23,4.34],[.2,4.36],[.36,4.13],[.34,3.84],[.16,3.59],[-.16,3.59],[-.34,3.83]],s.pad);
+for(const y of [3.82,3.94,4.06])h+=line(A(-.25,y),A(.25,y),sw(s.body,2));
+}
+h+=ellipse(puck[0],puck[1]+2,25,9,`fill="#091528" stroke="#d8f7ff" stroke-width="2"`);
+h+=text([400,496],'PUCK',`fill="#284269" text-anchor="middle" font-size="12" letter-spacing="3" font-weight="850"`);
+scene.innerHTML=h;
+}
+const rx=x=>115+x*2.42, rz=z=>19+z*1.23;
+$('#rink').innerHTML=`<path d="M54 5H176Q216 5 216 42V98H14V42Q14 5 54 5Z" fill="#f1f7ff" stroke="#85a0be"/><path d="M26 19H204" stroke="#eb6675" stroke-width="1"/><path d="M14 98H216" stroke="#739dfa" stroke-width="3"/><path d="M108 13H122V19H108Z" fill="#cbe2ff" stroke="#df5868" stroke-width="2"/><circle cx="62" cy="44" r="15" fill="none" stroke="#e0abbb"/><circle cx="168" cy="44" r="15" fill="none" stroke="#e0abbb"/><circle cx="62" cy="44" r="2" fill="#d67487"/><circle cx="168" cy="44" r="2" fill="#d67487"/>`+(front?line([rx(sx),rz(sz)],[115,19],sw('#5f82e7',1,'stroke-dasharray="4 3"')):'')+dot([rx(sx),rz(sz)],9,'fill="#234cdb" fill-opacity=".19"')+dot([rx(sx),rz(sz)],5.7,'fill="#1945d1" stroke="white" stroke-width="1.7"');
+const cX=x=>115+18*x,cY=z=>18+11*z;
+const cr=Array.from({length:39},(_,i)=>{let x=-4.22+8.44*i/38;return [cX(x),cY(maxDepth(x))]});
+$('#crease').innerHTML=poly([[cX(-4.22),cY(0)],...cr,[cX(4.22),cY(0)]],'fill="#dce9ff" stroke="#9ab6e1" stroke-width="1.7"')+line([cX(-3),18],[cX(3),18],sw('#df5468',3))+line([115,18],[115,77],sw('#96b1db',1,'stroke-dasharray="4 3"'))+dot([cX(gx),cY(gz)],9,'fill="#1945d1" stroke="white" stroke-width="2"');
+}
+function svgCoords(el,e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());}
+function drags(el,apply,start=()=>true){let id=null;el.addEventListener('pointerdown',e=>{if(id!==null||e.button!==0||!start(e))return;id=e.pointerId;el.setPointerCapture(id);apply(svgCoords(el,e),true);});el.addEventListener('pointermove',e=>{if(e.pointerId===id)apply(svgCoords(el,e),false);});for(let name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,e=>{if(e.pointerId===id)id=null;});}
+function setPuck(x,z){
+  sz=cl(z,-10,64);
+  const dx=sz<13 ? 18.5+Math.sqrt(Math.max(0,23**2-(sz-13)**2)) : 41.5;
+  sx=cl(x,-dx,dx);
+}
+drags($('#rink'),p=>{setPuck((p.x-115)/2.42,(p.y-19)/1.23);render();});
+drags($('#crease'),p=>{setGoalie((p.x-115)/18,(p.y-18)/11);render();});
+let aim=null;drags($('#scene'),(p,first)=>{
+ if(first){aim={x:p.x,y:p.y,gx,gz};return;}
+ setGoalie(aim.gx+(p.x-aim.x)/73,aim.gz+(p.y-aim.y)/55);render();
+},e=>mode==='ice'&&e.target.hasAttribute('data-goalie'));
+let currentZoom=1, viewX=55, viewY=0;
+const vbW=()=>690/currentZoom, vbH=()=>432/currentZoom;
+function setViewport(z,x,y){
+ currentZoom=cl(z,.76,3.2);
+ const w=vbW(),h=vbH();
+ viewX=w>=800?(800-w)/2:cl(x,0,800-w);
+ viewY=cl(y,-10,Math.max(-10,650-h));
+ paintViewport();
+}
+function paintViewport(){
+ const view=$('#scene'), overheadOn=mode==='overhead';
+ view.setAttribute('viewBox',overheadOn?`${viewX} ${viewY} ${vbW()} ${vbH()}`:'0 0 800 505');
+ $('#zoomControls').hidden=!overheadOn;
+ const off=$('#offscreen'), pc=O(sx,sz), r=6;
+ off.hidden=!overheadOn || (pc[0]>=viewX+r && pc[0]<=viewX+vbW()-r && pc[1]>=viewY+r&&pc[1]<=viewY+vbH()-r);
+ off.textContent=pc[1]>viewY+vbH()-r?'Puck below view ↓':pc[1]<viewY+r?'Puck above view ↑':pc[0]<viewX+r?'← Puck out of view':'Puck out of view →';
+ $('#zoomDefault').textContent=Math.round(currentZoom*100)+'%';
+ $('#zoomOut').disabled=currentZoom<=.761; $('#zoomIn').disabled=currentZoom>=3.199;
+}
+const stageScene=$('#scene');
+function stageFrac(x,y){const r=stageScene.getBoundingClientRect();return [(x-r.left)/r.width,(y-r.top)/r.height];}
+function zoomToward(scale,fx=.5,fy=.5){
+ const z=cl(scale,.76,3.2), ax=viewX+fx*vbW(), ay=viewY+fy*vbH();
+ setViewport(z,ax-fx*690/z,ay-fy*432/z);
+}
+$('#zoomOut').onclick=()=>zoomToward(currentZoom/1.26);
+$('#zoomIn').onclick=()=>zoomToward(currentZoom*1.26);
+$('#zoomDefault').onclick=()=>setViewport(1,55,0);
+stageScene.addEventListener('wheel',e=>{
+ if(mode!=='overhead'||!e.ctrlKey)return;
+ e.preventDefault(); const [fx,fy]=stageFrac(e.clientX,e.clientY);
+ zoomToward(currentZoom*Math.exp(-e.deltaY*.008),fx,fy);
+},{passive:false});
+const activePointers=new Map();
+let one=null, pinch=null, didPinch=false;
+function pStats(){const [a,b]=[...activePointers.values()];return [(a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))];}
+function beginPinch(){
+ const [x,y,gap]=pStats(), [fx,fy]=stageFrac(x,y);
+ pinch={gap,z:currentZoom,wx:viewX+fx*vbW(),wy:viewY+fy*vbH()};
+ if(!didPinch&&one?.kind!=='pan'&&one){[sx,sz,gx,gz]=one.positions;render();}
+ didPinch=true;
+}
+stageScene.addEventListener('pointerdown',e=>{
+ if(mode!=='overhead'||e.button!==0)return;
+ e.preventDefault(); stageScene.setPointerCapture(e.pointerId);
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(activePointers.size===2){beginPinch();return;}
+ if(activePointers.size!==1||didPinch)return;
+ const pos=svgCoords(stageScene,e), rect=stageScene.getBoundingClientRect();
+ const dist=(pos,x,z)=>{const [u,v]=O(x,z);return Math.hypot(pos.x-u,pos.y-v)*rect.width/vbW();};
+ const pd=dist(pos,sx,sz), gd=dist(pos,gx,gz), hit=e.pointerType==='mouse'?16:24;
+ const kind=gd<=hit&&gd<pd?'goalie':pd<=hit?'puck':'pan';
+ const [ox,oy]=kind==='goalie'?O(gx,gz):O(sx,sz);
+ one={id:e.pointerId,kind,x:e.clientX,y:e.clientY, vx:viewX,vy:viewY, sx:pos.x-ox,sy:pos.y-oy,positions:[sx,sz,gx,gz],moved:false};
+});
+stageScene.addEventListener('pointermove',e=>{
+ if(mode!=='overhead'||!activePointers.has(e.pointerId))return;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(activePointers.size>=2&&pinch){
+   const [x,y,gap]=pStats(),[fx,fy]=stageFrac(x,y), z=cl(pinch.z*gap/pinch.gap,.76,3.2);
+   setViewport(z,pinch.wx-fx*690/z,pinch.wy-fy*432/z);return;
+ }
+ if(didPinch||!one||one.id!==e.pointerId)return;
+ const dx=e.clientX-one.x,dy=e.clientY-one.y;
+ if(!one.moved&&Math.hypot(dx,dy)<5)return;
+ one.moved=true;
+ if(one.kind==='pan'){
+   const r=stageScene.getBoundingClientRect();setViewport(currentZoom,one.vx-dx*vbW()/r.width,one.vy-dy*vbH()/r.height);
+ }else{
+   const pos=svgCoords(stageScene,e),x=(pos.x-one.sx-400)/7.5,z=(pos.y-one.sy-120)/7.5;
+   if(one.kind==='goalie')setGoalie(x,z);else setPuck(x,z);
+   render();
+ }
+});
+for(const kind of ['pointerup','pointercancel','lostpointercapture'])stageScene.addEventListener(kind,e=>{
+ if(!activePointers.has(e.pointerId))return;
+ activePointers.delete(e.pointerId);
+ if(!didPinch&&one?.id===e.pointerId&&!one.moved&&one.kind==='pan'&&kind==='pointerup'){
+   const pos=svgCoords(stageScene,e);setPuck((pos.x-400)/7.5,(pos.y-120)/7.5);render();
+ }
+ if(activePointers.size>=2)beginPinch();else pinch=null;
+ if(!activePointers.size){one=null;didPinch=false;}
+});
+for(const [el,set,get,step] of [[$('#rink'),setPuck,()=>[sx,sz],2],[$('#crease'),setGoalie,()=>[gx,gz],.3]]){el.addEventListener('keydown',e=>{let dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(!dirs[e.key])return;e.preventDefault();let [x,z]=get(),[dx,dz]=dirs[e.key];set(x+dx*step,z+dz*step);render();});}
+all('[data-view]').forEach(b=>b.onclick=()=>{mode=b.dataset.view;all('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render();});
+all('[data-puck]').forEach(b=>b.onclick=()=>{setPuck(...({left:[-22,29],slot:[0,12.5],right:[22,29]}[b.dataset.puck]));render();});
+all('[data-depth]').forEach(b=>b.onclick=()=>{setGoalie(gx,b.dataset.depth==='deep'?.65:5.3);render();});
+$('.reset').onclick=()=>{setPuck(0,12.5);setGoalie(0,2.6);render();};render();
+})();
+</script></html>
