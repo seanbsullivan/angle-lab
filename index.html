@@ -7,7 +7,7 @@
 .surface{position:relative}.surface [hidden],.zoom[hidden]{display:none}.zoom{display:flex;gap:3px;align-items:center}.zoom button{border:1px solid #d6e0ee;background:#f3f7fc;color:#213a58;border-radius:7px;font:750 12px system-ui;min-height:31px;min-width:34px}.zoom button:disabled{opacity:.45;cursor:default}.zoom button:hover:not(:disabled){background:#dceaff}#zoomDefault{min-width:52px}.offscreen{pointer-events:none;position:absolute;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#193357;color:white;padding:3px 8px;border-radius:7px;font-weight:750;font-size:11px}.stagebar:has(.zoom:not([hidden])) .live{display:none}
 </style>
 <main class="wrap">
-<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">∠</span> ANGLE LAB</div><div class="badge">HOCKEY / PROTOTYPE 06</div></header>
+<header class="bar"><div class="brand"><span class="mark" aria-hidden="true">∠</span> ANGLE LAB</div><div class="badge">HOCKEY / PROTOTYPE 07</div></header>
 <div class="intro"><div><div class="eyebrow">READ THE ANGLE</div><h1 id="headline">What can they see?</h1><p>Move the puck or the goalie. Watch the open net change.</p></div><div class="styles" role="group" aria-label="Choose a view"><button data-view="ice" aria-pressed="true">On the ice</button><button data-view="overhead" aria-pressed="false">Overhead</button></div></div>
 <section class="layout" aria-labelledby="headline">
 <div class="stage"><div class="stagebar"><b id="modeLabel">On the ice</b><span class="live"><i class="dot"></i> Live preview</span><div class="zoom" id="zoomControls" role="group" aria-label="Overhead zoom" hidden><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomDefault" aria-label="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button></div></div><div class="surface"><svg id="scene" viewBox="0 0 800 505" role="img" aria-label="View from the puck with shooting lanes and open goal"></svg><span id="offscreen" class="offscreen" hidden></span></div>
@@ -36,6 +36,19 @@ const ellipse=(x,y,rx,ry,att)=>`<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}"
 const dot=(p,r,att)=>`<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${r}" ${att}/>`;
 function maxDepth(x){return 1.2+4.25*Math.sqrt(Math.max(0,1-(x/4.22)**2));}
 function setGoalie(x,z){gx=cl(x,-4.05,4.05);gz=cl(z,.5,maxDepth(gx));}
+// A depth drill follows the shot line from the goal center to the puck, not
+// a line perpendicular to the goal. End the move at the edge of the crease.
+function depthPreset(depth){
+ const max=depth==='deep'?.65:5.3;
+ if(sz<=.5){setGoalie(gx,max);return;}
+ const laneX=z=>sx*z/sz;
+ let lo=.5, hi=Math.max(lo,Math.min(max,sz-.25));
+ for(let i=0;i<28;i++){
+   const z=(lo+hi)/2,x=laneX(z);
+   if(Math.abs(x)<=4.05&&z<=maxDepth(x))lo=z;else hi=z;
+ }
+ setGoalie(laneX(lo),lo);
+}
 const sw=(c,w,dash='')=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" ${dash}`;
 const O=(x,z)=>[400+x*7.5,120+z*7.5];
 const rinkOutline='M261.25 37.5 H538.75 A180 180 0 0 1 718.75 217.5 V600 H81.25 V217.5 A180 180 0 0 1 261.25 37.5Z';
@@ -92,7 +105,7 @@ const shadow=front && sz>gz+.00001 ? body.map(([x,y])=>[sx+(gx+x-sx)*sz/(sz-gz),
 let block=clip(clip(clip(clip(shadow,0,-3,1),0,3,-1),1,0,1),1,4,-1);
 const percent=cl(Math.round(100*(1-area(block)/24)),0,100);
 const score=$('#score'); score.textContent=front?percent+'%':'No shot'; $('#scoreLabel').textContent=front?'of net open':'behind the goal line'; $('#fill').style.width=(front?percent:0)+'%';
-$('#modeLabel').textContent=ice?s.label:'Overhead'; $('#tip').textContent=!front?'The puck is behind the goal line. Move it out front to see a direct shooting angle.':ice?s.tip:'Pinch to zoom, or drag the ice to pan. Drag the puck or goalie to change the angle.';
+$('#modeLabel').textContent=ice?s.label:'Overhead'; $('#tip').textContent=!front?'The puck is behind the goal line. Move it out front to see a direct shooting angle.':ice?(Math.abs(sx)>8?'Try Deep and Challenge from the wing. The goalie moves toward the puck along the shooting lane.':s.tip):'Pinch to zoom, or drag the ice to pan. Drag the puck or goalie to change the angle.';
 $('#explain').textContent=ice?"Simplified view from near the ice. The dark lane shows the goalie's width. The bright net shows actual gaps in this model, not scoring odds.":"The goal drawing is enlarged for clarity. The percentage measures the full net, including space above the pads.";
 $('#markerKey').hidden=ice;$('#openSw').style.background=ice?s.open:'#2ec4a0';$('#shadeSw').style.background=ice?s.shade:'#173e63';$('#coneSw').style.background=ice?s.cone:'#4aa1e2';
 if(!ice){scene.innerHTML=overhead(block,front);}else if(!front){scene.innerHTML='<rect width="800" height="505" fill="#192e52"/><path d="M0 290H800V505H0Z" fill="#dbe9f6"/><path d="M0 290H800" stroke="#dc5867" stroke-width="7"/><text x="400" y="212" text-anchor="middle" font-size="30" font-weight="800" fill="#e8f4ff">Behind the goal line</text><text x="400" y="251" text-anchor="middle" font-size="21" fill="#d0def5">Move the puck out front to see the opening.</text>'; }else{
@@ -232,8 +245,8 @@ for(const kind of ['pointerup','pointercancel','lostpointercapture'])stageScene.
 });
 for(const [el,set,get,step] of [[$('#rink'),setPuck,()=>[sx,sz],2],[$('#crease'),setGoalie,()=>[gx,gz],.3]]){el.addEventListener('keydown',e=>{let dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};if(!dirs[e.key])return;e.preventDefault();let [x,z]=get(),[dx,dz]=dirs[e.key];set(x+dx*step,z+dz*step);render();});}
 all('[data-view]').forEach(b=>b.onclick=()=>{mode=b.dataset.view;all('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));render();});
-all('[data-puck]').forEach(b=>b.onclick=()=>{setPuck(...({left:[-22,29],slot:[0,12.5],right:[22,29]}[b.dataset.puck]));render();});
-all('[data-depth]').forEach(b=>b.onclick=()=>{setGoalie(gx,b.dataset.depth==='deep'?.65:5.3);render();});
+all('[data-puck]').forEach(b=>b.onclick=()=>{setPuck(...({left:[-17,17],slot:[0,12.5],right:[17,17]}[b.dataset.puck]));render();});
+all('[data-depth]').forEach(b=>b.onclick=()=>{depthPreset(b.dataset.depth);render();});
 $('.reset').onclick=()=>{setPuck(0,12.5);setGoalie(0,2.6);render();};render();
 })();
 </script></html>
